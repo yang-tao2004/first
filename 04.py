@@ -4,32 +4,24 @@ from pypdf import PdfReader
 import io
 import os
 from dotenv import load_dotenv
+from pathlib import Path
 
-# 加载环境变量
-load_dotenv()
+# 获取当前脚本所在目录
+current_dir = Path(__file__).parent
+env_path = current_dir / '.env'
 
-# 调试：打印 .env 文件路径和加载状态
-env_path = os.path.join(os.path.dirname(__file__), '.env')
-st.write(f"🔍 .env 文件路径: {env_path}")
-st.write(f"🔍 .env 文件是否存在: {os.path.exists(env_path)}")
+# 加载环境变量（指定完整路径）
+load_dotenv(dotenv_path=env_path)
 
 # 从环境变量读取配置
 API_KEY = os.getenv("MODELSCOPE_API_KEY")
 API_BASE = os.getenv("OPENAI_API_BASE", "https://api-inference.modelscope.cn/v1")
 MODEL_NAME = os.getenv("MODEL_NAME", "deepseek-ai/DeepSeek-V4-Flash")
 
-# 调试：显示 API Key 是否找到（隐藏部分内容）
-if API_KEY:
-    masked_key = API_KEY[:5] + "..." + API_KEY[-5:] if len(API_KEY) > 10 else "***"
-    st.success(f"✅ API Key 已加载: {masked_key}")
-else:
-    st.error("❌ 未找到 API Key")
-    st.info("请检查：")
-    st.info("1. .env 文件是否在正确的位置")
-    st.info("2. .env 文件格式是否正确（不要有空格或引号）")
-    st.info("3. python-dotenv 是否已安装")
-
 if not API_KEY:
+    st.error("未找到 API Key，请在 .env 文件中配置 MODELSCOPE_API_KEY")
+    st.info(f"查找路径: {env_path}")
+    st.info(f"文件是否存在: {env_path.exists()}")
     st.stop()
 
 client = OpenAI(
