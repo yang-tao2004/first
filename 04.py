@@ -2,10 +2,24 @@ import streamlit as st
 from openai import OpenAI
 from pypdf import PdfReader
 import io
+import os
+from dotenv import load_dotenv
+
+# 加载环境变量
+load_dotenv()
+
+# 从环境变量读取配置
+API_KEY = os.getenv("MODELSCOPE_API_KEY")
+API_BASE = os.getenv("OPENAI_API_BASE", "https://api-inference.modelscope.cn/v1")
+MODEL_NAME = os.getenv("MODEL_NAME", "deepseek-ai/DeepSeek-V4-Flash")
+
+if not API_KEY:
+    st.error("未找到 API Key，请在 .env 文件中配置 MODELSCOPE_API_KEY")
+    st.stop()
 
 client = OpenAI(
-    base_url='https://api-inference.modelscope.cn/v1',
-    api_key='ms-69d69ea4-af07-47bd-9082-6adca7e3a510', # ModelScope Token
+    base_url=API_BASE,
+    api_key=API_KEY,
 )
 
 def extract_pdf_text(pdf_file):
@@ -31,7 +45,7 @@ def extract_pdf_text(pdf_file):
 def generate_response(messages):
     try:
         response=client.chat.completions.create(
-            model="deepseek-ai/DeepSeek-V4-Flash",
+            model=MODEL_NAME,
             messages=messages,
             stream=True,
         )
